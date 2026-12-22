@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>С днём рождения, принцесса Aziza! 👑</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1b0026 0%, #3d004d 40%, #ff4e8a 100%);
+            background-size: 200% 200%;
+            animation: gradientBG 12s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+            padding: 20px 15px;
+            color: #fff;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Musiqa tugmasi */
+        #musicBtn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Orqa fonda yog'iladigan stikerlar */
+        #emoji-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-emoji {
+            position: absolute;
+            top: -50px;
+            opacity: 0.9;
+            animation: fall linear infinite;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.25));
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.95; }
+            90% { opacity: 0.95; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Xlapushka va Salyut Canvas */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* 1-BOSQICH: Kirish ekrani (Sovg'a qutisi) */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #2d0040 0%, #090014 100%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .intro-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #ffe6f2;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.8);
+            line-height: 1.5;
+        }
+
+        .gift-box {
+            font-size: 6.5rem;
+            cursor: pointer;
+            animation: bounceGift 1.8s infinite;
+            filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.7));
+            user-select: none;
+        }
+
+        @keyframes bounceGift {
+            0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+            25% { transform: scale(1.08) translateY(-12px) rotate(-4deg); }
+            50% { transform: scale(1.05) translateY(-6px) rotate(4deg); }
+            75% { transform: scale(1.08) translateY(-12px) rotate(-2deg); }
+        }
+
+        .tap-hint {
+            margin-top: 25px;
+            font-size: 1rem;
+            color: #ffd700;
+            letter-spacing: 1px;
+            animation: pulseText 1.5s infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 2-BOSQICH: Asosiy sahifa */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 440px;
+            width: 100%;
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .container.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .main-title {
+            font-size: 2.1rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 15px rgba(255, 0, 128, 0.6), 0 0 25px rgba(255, 255, 255, 0.7);
+            line-height: 1.3;
+            animation: glow 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 4px 15px rgba(255, 0, 128, 0.5), 0 0 10px rgba(255, 255, 255, 0.4); }
+            to { text-shadow: 0 4px 25px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 255, 255, 0.9); }
+        }
+
+        /* Shishasimon karta */
+        .card {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            border-radius: 26px;
+            padding: 25px 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+            margin-bottom: 20px;
+        }
+
+        /* Harfma-harf yoziladigan matn */
+        #typewriter-text {
+            font-size: 1.12rem;
+            line-height: 1.7;
+            font-weight: 500;
+            min-height: 120px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .question {
+            display: none;
+            font-weight: 700;
+            color: #ffe600;
+            margin-top: 15px;
+            font-size: 1.15rem;
+            animation: fadeIn 1s ease;
+        }
+
+        /* Tugmalar */
+        .btn-primary {
+            margin-top: 20px;
+            background: linear-gradient(45deg, #ff2a6d, #ff7eb3);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            padding: 13px 30px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 42, 109, 0.5);
+            transition: transform 0.2s;
+            display: none;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.93);
+        }
+
+        /* Javob va Rasm qismi */
+        #answer-section {
+            display: none;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1.5px dashed rgba(255, 255, 255, 0.45);
+            animation: fadeInScale 0.8s ease forwards;
+        }
+
+        .photo-frame {
+            width: 145px;
+            height: 145px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(45deg, #ffd700, #ff2a6d, #00f2fe);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #fff;
+        }
+
+        .photo-placeholder {
+            font-size: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .name-highlight {
+            font-size: 1.8rem;
+            color: #ffe600;
+            display: inline-block;
+            text-shadow: 0 0 18px rgba(255, 230, 0, 0.9);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Tort va Sham qismi */
+        #cake-section {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1.5px dashed rgba(255, 255, 255, 0.45);
+        }
+
+        .cake-box {
+            position: relative;
+            display: inline-block;
+            font-size: 5rem;
+            margin: 10px 0;
+            user-select: none;
+        }
+
+        .candle {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 30px;
+            background: linear-gradient(to right, #fff, #ffd700);
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .flame {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 22px;
+            background: radial-gradient(circle at bottom, #fff 10%, #ffdd00 45%, #ff5500 90%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 15px #ffdd00, 0 0 30px #ff5500;
+            animation: flicker 0.2s infinite alternate;
+        }
+
+        .flame.off {
+            display: none;
+        }
+
+        @keyframes flicker {
+            from { transform: translateX(-50%) scale(1) rotate(-3deg); }
+            to { transform: translateX(-50%) scale(1.12) rotate(3deg); }
+        }
+
+        #wish-result {
+            display: none;
+            margin-top: 12px;
+            font-size: 1.15rem;
+            color: #fffde7;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        /* Bosganda chiqadigan kichik yurakchalar */
+        .click-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 30;
+            font-size: 20px;
+            animation: floatUpHeart 1.2s ease-out forwards;
+        }
+
+        @keyframes floatUpHeart {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -120px) scale(1.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Musiqa tugmasi -->
+    <button id="musicBtn" onclick="toggleMusic()" title="Musiqa">🎵</button>
+
+    <!-- Orqa fondagi stikerlar -->
+    <div id="emoji-rain"></div>
+
+    <!-- Xlapushka va Salyut Canvas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- 1-BOSQICH: Sirli sovg'a qutisi -->
+    <div id="intro-screen" onclick="openSurprise()">
+        <p class="intro-text">Aziza, sen uchun<br>maxsus sovg‘a tayyorlandi ✨</p>
+        <div class="gift-box">🎁</div>
+        <p class="tap-hint">Ochish uchun qutini bos 👆</p>
+    </div>
+
+    <!-- 2-BOSQICH: Asosiy tabrik sahifasi -->
+    <div class="container" id="main-content">
+        <h1 class="main-title">С днём рождения,<br>принцесса! 👑✨</h1>
+
+        <div class="card">
+            <p id="typewriter-text"></p>
+            <p class="question" id="question-text">Bu qiz kimligini aytishimni xohlaysizmi? 😊</p>
+
+            <button class="btn-primary" id="revealBtn" onclick="showAnswer()">Ha, ayting! 💌</button>
+
+            <div id="answer-section">
+                <!-- Rasm joyi: aziza.jpg qo'ysangiz rasm chiqadi, bo'lmasa 👑 belgisi chiqadi -->
+                <div class="photo-frame">
+                    <img src="aziza.jpg" alt="Aziza" onerror="this.style.display='none'; document.getElementById('no-photo').style.display='flex';">
+                    <div class="photo-placeholder" id="no-photo" style="display:none;">👑</div>
+                </div>
+
+                <p class="answer-text">
+                    Bu qiz ekran yonidagi qizdir! 💖<br>
+                    Uning ismi <span class="name-highlight">Aziza</span><br>
+                    u juda ham go‘zal! 💋🥳💘
+                </p>
+
+                <!-- Tort va Sham qismi -->
+                <div id="cake-section">
+                    <p style="font-size: 1.05rem; margin-bottom: 12px; color: #ffe6f2;">
+                        Niyat qil va tugmani bosib shamni o‘chir! ✨
+                    </p>
+                    <div class="cake-box">
+                        <div class="candle">
+                            <div class="flame" id="flame"></div>
+                        </div>
+                        🎂
+                    </div>
+                    <br>
+                    <button class="btn-primary" id="blowBtn" style="display: inline-block; margin-top: 10px;" onclick="blowCandle()">
+                        Puflab o‘chirish 🌬️
+                    </button>
+                    <p id="wish-result">
+                        Niyating ijobat bo‘lsin, Aziza! 🎆<br>
+                        Har bir yiling baxt va quvonchga to‘lsin!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- 1. MUSIQA QUTISI (Internetsiz "Happy Birthday" kuyi) --- */
+        let audioCtx;
+        let isMusicPlaying = false;
+        let musicTimeout;
+
+        const notes = [
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.5 }, { f: 261.63, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.9 },
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.5 }, { f: 261.63, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 349.23, d: 0.9 },
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.2 }, { f: 523.25, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 293.66, d: 0.8 },
+            { f: 466.16, d: 0.35 }, { f: 466.16, d: 0.2 }, { f: 440.00, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 349.23, d: 1.0 }
+        ];
+
+        function playMelody() {
+            if (!isMusicPlaying) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let time = audioCtx.currentTime;
+            let totalDuration = 0;
+
+            notes.forEach(n => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(n.f, time);
+                gain.gain.setValueAtTime(0.001, time);
+                gain.gain.exponentialRampToValueAtTime(0.18, time + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + n.d);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + n.d + 0.05);
+                time += n.d;
+                totalDuration += n.d;
+            });
+
+            musicTimeout = setTimeout(playMelody, (totalDuration + 1.5) * 1000);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('musicBtn');
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearTimeout(musicTimeout);
+                btn.innerText = '🔇';
+            } else {
+                isMusicPlaying = true;
+                playMelody();
+                btn.innerText = '🎵';
+            }
+        }
+
+        /* --- 2. ORQA FONDA YOG'ILADIGAN STIKERLAR (Alohida-alohida) --- */
+        const emojis = ['💋', '🥳', '💘'];
+        const rainContainer = document.getElementById('emoji-rain');
+
+        function createFallingEmoji() {
+            const el = document.createElement('div');
+            el.classList.add('falling-emoji');
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = Math.random() * 94 + 'vw';
+            el.style.fontSize = (Math.random() * 18 + 20) + 'px';
+            const duration = Math.random() * 5 + 5;
+            el.style.animationDuration = duration + 's';
+            rainContainer.appendChild(el);
+            setTimeout(() => el.remove(), duration * 1000);
+        }
+
+        /* --- 3. HARFMA-HARF YOZISH (Typewriter) --- */
+        const message = "Men shunday qizni bilamanki, u chiroyli — go‘zal va latofatli. U hozir bu so‘zlarni o‘qib kulyapti. U kulganda olam yorishgudek bo‘ladi, uning tabassumi go‘yoki dunyoda yagonadek...";
+        let charIdx = 0;
+
+        function typeWriter() {
+            if (charIdx < message.length) {
+                document.getElementById('typewriter-text').innerHTML += message.charAt(charIdx);
+                charIdx++;
+                setTimeout(typeWriter, 45);
+            } else {
+                document.getElementById('question-text').style.display = 'block';
+                document.getElementById('revealBtn').style.display = 'inline-block';
+            }
+        }
+
+        /* --- 4. SOVG'A QUTISINI OCHISH --- */
+        function openSurprise() {
+            const intro = document.getElementById('intro-screen');
+            intro.style.opacity = '0';
+            intro.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                const main = document.getElementById('main-content');
+                main.classList.add('show');
+                document.getElementById('musicBtn').style.display = 'flex';
+                isMusicPlaying = true;
+                playMelody();
+                fireConfetti();
+                setInterval(createFallingEmoji, 380);
+                setTimeout(typeWriter, 600);
+            }, 700);
+        }
+
+        /* --- 5. JAVOBNI KO'RSATISH --- */
+        function showAnswer() {
+            document.getElementById('revealBtn').style.display = 'none';
+            document.getElementById('answer-section').style.display = 'block';
+            document.getElementById('cake-section').style.display = 'block';
+            fireConfetti();
+            launchFirework(canvas.width * 0.3, canvas.height * 0.3);
+            setTimeout(() => launchFirework(canvas.width * 0.7, canvas.height * 0.25), 400);
+        }
+
+        /* --- 6. SHAMNI PUFLAB O'CHIRISH --- */
+        function blowCandle() {
+            document.getElementById('flame').classList.add('off');
+            document.getElementById('blowBtn').style.display = 'none';
+            document.getElementById('wish-result').style.display = 'block';
+            
+            // Katta salyutlar seriyasi
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    launchFirework(
+                        Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                        Math.random() * canvas.height * 0.4 + 50
+                    );
+                }, i * 350);
+            }
+            fireConfetti();
+        }
+
+        /* --- 7. XLAPUSHKA VA SALYUT CANVAS --- */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const colors = ['#ff2a6d', '#ffe600', '#00f2fe', '#ffffff', '#ff9a9e', '#c471ed', '#76ff03'];
+
+        function fireConfetti() {
+            for (let i = 0; i < 80; i++) {
+                const fromLeft = i % 2 === 0;
+                particles.push({
+                    type: 'confetti',
+                    x: fromLeft ? 0 : canvas.width,
+                    y: canvas.height * 0.7,
+                    vx: (fromLeft ? 1 : -1) * (Math.random() * 11 + 4),
+                    vy: -(Math.random() * 15 + 6),
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.25,
+                    opacity: 1
+                });
+            }
+        }
+
+        function launchFirework(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 45; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1.5;
+                particles.push({
+                    type: 'spark',
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 3 + 2,
+                    color: color,
+                    gravity: 0.08,
+                    opacity: 1
+                });
+            }
+        }
+
+        function animateFX() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.opacity -= p.type === 'spark' ? 0.015 : 0.006;
+
+                if (p.opacity <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                if (p.type === 'confetti') {
+                    p.rotation += p.rotSpeed;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+            requestAnimationFrame(animateFX);
+        }
+        animateFX();
+
+        /* --- 8. EKRANGA TEGGANDA YURAKCHALAR SOCHILISHI --- */
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON' || e.target.closest('#intro-screen')) return;
+            const heart = document.createElement('div');
+            heart.classList.add('click-heart');
+            const hIcons = ['💖', '✨', '💋', '💘', '🌸'];
+            heart.innerText = hIcons[Math.floor(Math.random() * hIcons.length)];
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1200);
+        });
+    </script>
+</body>
+</html>
